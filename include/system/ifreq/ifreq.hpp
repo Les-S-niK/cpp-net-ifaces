@@ -6,6 +6,7 @@
 
 #include <concepts>
 #include <expected>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -17,7 +18,7 @@ namespace ifrequests {
 
 using flags_t = u32;
 
-enum class IfaceReqErrors : u8 { CanNotCreate };
+enum class IfaceReqErrors : u8 { CanNotCreateSockets };
 
 template <typename IfaceReq>
 concept SysNetIfaceReq = requires(IfaceReq req, std::string&& iface_name) {
@@ -26,11 +27,11 @@ concept SysNetIfaceReq = requires(IfaceReq req, std::string&& iface_name) {
     } -> std::same_as<std::expected<IfaceReq, IfaceReqErrors>>;
     { req.getName() } -> std::same_as<std::string>;
     { req.getNameView() } -> std::same_as<std::string_view>;
-    { req.getHwAddr() } -> std::same_as<HwAddr>;
-    { req.getPrAddr4() } -> std::same_as<PrAddr4>;
-    { req.getPrAddr6() } -> std::same_as<PrAddr6>;
-    { req.getMTU() } -> std::same_as<u32>;
-    { req.getFlags() } -> std::same_as<flags_t>;
+    { req.getHwAddr() } -> std::same_as<std::optional<HwAddr>>;
+    { req.getPrAddr4() } -> std::same_as<std::optional<PrAddr4>>;
+    { req.getPrAddr6() } -> std::same_as<std::optional<PrAddr6>>;
+    { req.getMTU() } -> std::same_as<std::optional<u32>>;
+    { req.getFlags() } -> std::same_as<std::optional<flags_t>>;
 };
 }  // namespace ifrequests
 
