@@ -3,11 +3,9 @@
 
 #include <format>
 
-PrAddr6::PrAddr6(praddr6_t praddr6) : _praddr6(praddr6) {}
+PrAddr6::PrAddr6(array_t praddr6) : _praddr6(praddr6) {}
 
-[[nodiscard]] auto PrAddr6::get() const noexcept -> praddr6_t {
-    return _praddr6;
-}
+[[nodiscard]] auto PrAddr6::get() const noexcept -> array_t { return _praddr6; }
 
 [[nodiscard]] auto PrAddr6::toString() const noexcept -> std::string {
     std::string result{};

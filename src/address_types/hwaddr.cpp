@@ -4,9 +4,9 @@
 #include <format>
 #include <ranges>
 
-HwAddr::HwAddr(hwaddr_t hwaddr) noexcept : _hwaddr(hwaddr) {}
+HwAddr::HwAddr(array_t hwaddr) noexcept : _hwaddr(hwaddr) {}
 
-[[nodiscard]] auto HwAddr::get() const noexcept -> hwaddr_t { return _hwaddr; }
+[[nodiscard]] auto HwAddr::get() const noexcept -> array_t { return _hwaddr; }
 
 [[nodiscard]] auto HwAddr::toString() const noexcept -> std::string {
     std::string result{};
