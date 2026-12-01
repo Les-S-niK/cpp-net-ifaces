@@ -31,26 +31,46 @@ TEST_F(TestLinuxIfreq, testGetNamesReturnsCorrectValue) {
 
 TEST_F(TestLinuxIfreq, testGetHwAddrReturnsCorrectValue) {
     constexpr HwAddr::array_t lo_hwaddr{0};
-    ASSERT_EQ(_ifreq->getHwAddr().value().get(), lo_hwaddr);
+
+    auto result = _ifreq->getHwAddr();
+
+    ASSERT_TRUE(result.has_value());
+    ASSERT_EQ(result.value().get(), lo_hwaddr);
 }
 
 TEST_F(TestLinuxIfreq, testGetPrAddr4ReturnsCorrectValue) {
-    constexpr PrAddr4::array_t lo_hwaddr = {127, 0, 0, 1};
-    ASSERT_EQ(_ifreq->getPrAddr4().value().get(), lo_hwaddr);
+    constexpr PrAddr4::array_t lo_praddr4 = {127, 0, 0, 1};
+
+    auto result = _ifreq->getPrAddr4();
+
+    ASSERT_TRUE(result.has_value());
+    ASSERT_EQ(result.value().get(), lo_praddr4);
 }
 
 TEST_F(TestLinuxIfreq, testGetPrAddr6ReturnsCorrectValue) {
-    constexpr PrAddr6::array_t lo_hwaddr = {0, 0, 0, 0, 0, 0, 0, 0,
-                                            0, 0, 0, 0, 0, 0, 0, 1};
-    ASSERT_EQ(_ifreq->getPrAddr6().value().get(), lo_hwaddr);
+    constexpr PrAddr6::array_t lo_praddr6 = {0, 0, 0, 0, 0, 0, 0, 0,
+                                             0, 0, 0, 0, 0, 0, 0, 1};
+
+    auto result = _ifreq->getPrAddr6();
+
+    ASSERT_TRUE(result.has_value());
+    ASSERT_EQ(result.value().get(), lo_praddr6);
 }
 
 TEST_F(TestLinuxIfreq, testGetMTUReturnsCorrectValue) {
     constexpr u32 lo_mtu = UINT16_MAX + 1;
-    ASSERT_EQ(_ifreq->getMTU().value(), lo_mtu);
+
+    auto result = _ifreq->getMTU();
+
+    ASSERT_TRUE(result.has_value());
+    ASSERT_EQ(result.value(), lo_mtu);
 }
 
 TEST_F(TestLinuxIfreq, testGetFlagsReturnsCorrectValue) {
     constexpr u32 lo_flags = 73;
-    ASSERT_EQ(_ifreq->getFlags().value(), lo_flags);
+
+    auto result = _ifreq->getFlags();
+
+    ASSERT_TRUE(result.has_value());
+    ASSERT_EQ(result.value(), lo_flags);
 }
