@@ -23,7 +23,8 @@ if(TESTS)
     ./tests/address_types/tests_praddr4_type.cpp
     ./src/address_types/praddr6.cpp
     ./tests/address_types/tests_praddr6_type.cpp
-    ./src/system/ifreq/linux_ifreq.cpp)
+    ./src/system/ifreq/linux_ifreq.cpp
+    ./tests/system/ifreq/tests_linux_ifreq.cpp)
 
   target_include_directories(CppNetIfacesTests PUBLIC ./include/)
 
