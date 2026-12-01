@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstring>
 #include <expected>
+#include <optional>
 
 #include "system/ifreq/ifreq.hpp"
 
@@ -72,15 +73,10 @@ namespace ifrequests {
     std::optional<PrAddr6> result = std::nullopt;
 
     for (struct ifaddrs* ifa = addrs; ifa != nullptr; ifa = ifa->ifa_next) {
-        if (not checkIfaddrIsPrAddr6(ifa)) {
-            continue;
+        result = getPrAddr6FromIfaddrs(ifa);
+        if (result.has_value()) {
+            break;
         }
-        auto* addr_in6 = reinterpret_cast<struct sockaddr_in6*>(ifa->ifa_addr);
-
-        PrAddr6::array_t praddr{};
-        std::copy_n(reinterpret_cast<const u8*>(&addr_in6->sin6_addr),
-                    PrAddr6::size, praddr.data());
-        result = PrAddr6{praddr};
     }
     freeifaddrs(addrs_begin);
 
@@ -122,8 +118,22 @@ LinuxSysNetIfaceReq::LinuxSysNetIfaceReq(std::string&& name,
 }
 
 [[nodiscard]] auto
-LinuxSysNetIfaceReq::checkIfaddrIsPrAddr6(struct ifaddrs* ifa) const noexcept
-    -> bool {
+LinuxSysNetIfaceReq::getPrAddr6FromIfaddrs(struct ifaddrs* ifa) const noexcept
+    -> std::optional<PrAddr6> {
+    if (not checkIfaddrIsPrAddr6(ifa)) {
+        return std::nullopt;
+    }
+    auto* addr_in6 = reinterpret_cast<struct sockaddr_in6*>(ifa->ifa_addr);
+    PrAddr6::array_t praddr{};
+
+    std::copy_n(reinterpret_cast<const u8*>(&addr_in6->sin6_addr),
+                PrAddr6::size, praddr.data());
+
+    return {PrAddr6{praddr}};
+}
+
+[[nodiscard]] auto LinuxSysNetIfaceReq::checkIfaddrIsPrAddr6(
+    struct ifaddrs* ifa) const noexcept -> bool {
     if (ifa->ifa_next == nullptr) {
         return false;
     }

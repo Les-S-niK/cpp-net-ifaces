@@ -43,6 +43,9 @@ class LinuxSysNetIfaceReq {
     explicit LinuxSysNetIfaceReq(std::string&& name, LinuxSocket4&& sock4,
                                  LinuxSocket6&& sock6) noexcept;
     [[nodiscard]] auto getIfreq() const noexcept -> struct ifreq;
+    [[nodiscard]] auto getPrAddr6FromIfaddrs(struct ifaddrs* ifa) const noexcept
+        -> std::optional<PrAddr6>;
+
     [[nodiscard]] auto checkIfaddrIsPrAddr6(struct ifaddrs* ifa) const noexcept
         -> bool;
 };
