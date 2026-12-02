@@ -5,18 +5,21 @@
 #include <array>
 #include <string>
 
+#include "address_types/addr.hpp"
 #include "number_usings.hpp"
 class HwAddr {
    public:
     static constexpr u8 size = 6;
-    using hwaddr_t = std::array<u8, size>;
+    using array_t = std::array<u8, size>;
 
-    constexpr explicit HwAddr(hwaddr_t hwaddr);
-    [[nodiscard]] constexpr auto get() const noexcept -> hwaddr_t;
+    explicit HwAddr(array_t hwaddr) noexcept;
+    [[nodiscard]] auto get() const noexcept -> array_t;
     [[nodiscard]] auto toString() const noexcept -> std::string;
 
    private:
-    hwaddr_t _hwaddr;
+    array_t _hwaddr;
 };
+
+static_assert(NetAddr<HwAddr, HwAddr::array_t>);
 
 #endif  // INCLUDE_ADDRESS_TYPES_HWADDR_HPP_
