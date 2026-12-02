@@ -24,7 +24,9 @@ if(TESTS)
     ./src/address_types/praddr6.cpp
     ./tests/address_types/tests_praddr6_type.cpp
     ./src/system/ifreq/linux_ifreq.cpp
-    ./tests/system/ifreq/tests_linux_ifreq.cpp)
+    ./tests/system/ifreq/tests_linux_ifreq.cpp
+    ./src/ifaces/net_iface.cpp
+    ./tests/ifaces/tests_net_iface.cpp)
 
   target_include_directories(CppNetIfacesTests PUBLIC ./include/)
 
@@ -40,14 +42,18 @@ else()
     AddressTypes ./src/address_types/hwaddr.cpp ./src/address_types/praddr4.cpp
                  ./src/address_types/praddr6.cpp)
   add_library(Ifreq ./src/system/ifreq/linux_ifreq.cpp)
+  add_library(NetIfaces ./src/ifaces/net_iface.cpp)
 
   target_include_directories(Sockets PUBLIC include/)
   target_include_directories(AddressTypes PUBLIC include/)
   target_include_directories(Ifreq PUBLIC include/)
+  target_include_directories(NetIfaces PUBLIC include/)
   target_include_directories(${PROJECT_NAME} PUBLIC include/)
 
-  target_link_libraries(${PROJECT_NAME} PUBLIC Sockets)
   target_link_libraries(Ifreq PUBLIC AddressTypes)
+  target_link_libraries(${PROJECT_NAME} PUBLIC Sockets)
   target_link_libraries(${PROJECT_NAME} PUBLIC AddressTypes)
   target_link_libraries(${PROJECT_NAME} PUBLIC Ifreq)
+  target_link_libraries(${PROJECT_NAME} PUBLIC NetIfaces)
+
 endif()
