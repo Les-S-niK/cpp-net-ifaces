@@ -1,6 +1,8 @@
 
 #include "ifaces/net_iface.hpp"
 
+#include <format>
+
 namespace ifaces {
 
 [[nodiscard]] auto NetIface::getName() const noexcept -> std::string {
@@ -29,9 +31,23 @@ namespace ifaces {
     return _flags;
 }
 
-NetIface::NetIface(std::string&& name, ifrequests::flags_t flags, HwAddr hwaddr,
-                   PrAddr4 praddr4, PrAddr6 praddr6, u32 mtu) noexcept
-    : _name(std::move(name)),
+[[nodiscard]] auto NetIface::toString() const noexcept -> std::string {
+    return std::format(
+        "Iface №{} <{}>:\n\t"
+        "IPv4: {}\n\t"
+        "IPv6: {}\n\t"
+        "MAC: {}\n\t"
+        "MTU: {}\n\t"
+        "Flags: {}\n\t",
+        _index, _name, _praddr4.toString(), _praddr6.toString(),
+        _hwaddr.toString(), _mtu, _flags);
+}
+
+NetIface::NetIface(u16 index, std::string&& name, ifrequests::flags_t flags,
+                   HwAddr hwaddr, PrAddr4 praddr4, PrAddr6 praddr6,
+                   u32 mtu) noexcept
+    : _index(index),
+      _name(std::move(name)),
       _hwaddr(hwaddr),
       _praddr4(praddr4),
       _praddr6(praddr6),
