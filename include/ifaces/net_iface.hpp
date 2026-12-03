@@ -18,6 +18,7 @@ enum class NetIfaceErrors : u8 { CanNotInitializeIfreq, CanNotGetIfaceData };
 
 class NetIface {
    private:
+    u16 _index;
     std::string _name;
     HwAddr _hwaddr;
     PrAddr4 _praddr4;
@@ -27,7 +28,7 @@ class NetIface {
 
    public:
     template <ifrequests::SysNetIfaceReq IfaceReq>
-    [[nodiscard]] static auto create(std::string&& name) noexcept
+    [[nodiscard]] static auto create(u16 index, std::string&& name) noexcept
         -> std::expected<NetIface, NetIfaceErrors>;
 
     [[nodiscard]] auto getName() const noexcept -> std::string;
@@ -37,32 +38,35 @@ class NetIface {
     [[nodiscard]] auto getPrAddr6() const noexcept -> PrAddr6;
     [[nodiscard]] auto getMTU() const noexcept -> u32;
     [[nodiscard]] auto getFlags() const noexcept -> ifrequests::flags_t;
+    [[nodiscard]] auto toString() const noexcept -> std::string;
 
    private:
-    NetIface(std::string&& name, ifrequests::flags_t flags, HwAddr hwaddr,
-             PrAddr4 praddr4, PrAddr6 praddr6, u32 mtu) noexcept;
+    NetIface(u16 index, std::string&& name, ifrequests::flags_t flags,
+             HwAddr hwaddr, PrAddr4 praddr4, PrAddr6 praddr6, u32 mtu) noexcept;
 
     template <ifrequests::SysNetIfaceReq IfaceReq>
-    [[nodiscard]] auto static getNetIfaceFieldsFromIfreq(std::string&& name,
+    [[nodiscard]] auto static getNetIfaceFieldsFromIfreq(u16 index,
+                                                         std::string&& name,
                                                          IfaceReq&& ifreq)
         -> std::expected<NetIface, NetIfaceErrors>;
 };
 
 template <ifrequests::SysNetIfaceReq IfaceReq>
-[[nodiscard]] inline auto NetIface::create(std::string&& name) noexcept
+[[nodiscard]] inline auto NetIface::create(u16 index,
+                                           std::string&& name) noexcept
     -> std::expected<NetIface, NetIfaceErrors> {
     std::expected<IfaceReq, ifrequests::IfaceReqErrors> ifreq =
         IfaceReq::create(std::string{name});
     if (not ifreq.has_value()) {
         return std::unexpected{NetIfaceErrors::CanNotInitializeIfreq};
     }
-    return getNetIfaceFieldsFromIfreq(std::move(name),
+    return getNetIfaceFieldsFromIfreq(index, std::move(name),
                                       std::move(ifreq.value()));
 }
 
 template <ifrequests::SysNetIfaceReq IfaceReq>
 [[nodiscard]] inline auto NetIface::getNetIfaceFieldsFromIfreq(
-    std::string&& name, IfaceReq&& ifreq)
+    u16 index, std::string&& name, IfaceReq&& ifreq)
     -> std::expected<NetIface, NetIfaceErrors> {
     std::optional<HwAddr> hwaddr = ifreq.getHwAddr();
     std::optional<PrAddr4> praddr4 = ifreq.getPrAddr4();
@@ -76,7 +80,7 @@ template <ifrequests::SysNetIfaceReq IfaceReq>
         return std::unexpected{NetIfaceErrors::CanNotGetIfaceData};
     }
 
-    return {NetIface{std::move(name), flags.value(), hwaddr.value(),
+    return {NetIface{index, std::move(name), flags.value(), hwaddr.value(),
                      praddr4.value(), praddr6.value(), mtu.value()}};
 }
 
