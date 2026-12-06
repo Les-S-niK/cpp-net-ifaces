@@ -14,7 +14,11 @@
 
 namespace ifaces {
 
-enum class NetIfaceErrors : u8 { CanNotInitializeIfreq, CanNotGetIfaceData };
+enum class NetIfaceErrors : u8 {
+    CanNotInitializeIfreq,
+    CanNotGetIfaceData,
+    CanNotGetPrimaryIface,
+};
 
 class NetIface {
    private:
