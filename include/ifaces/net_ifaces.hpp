@@ -104,12 +104,7 @@ template <ifrequests::SysNetIfaceReq IfaceReq>
     auto net_iface =
         NetIface::create<IfaceReq>(iface->if_index, iface->if_name);
 
-    if (not net_iface.has_value()) {
-        std::println("Can not get data for interface {}", iface->if_name);
-        return net_iface;
-    }
     ifaces.push_back(net_iface.value());
-
     return net_iface;
 }
 
