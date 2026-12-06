@@ -8,6 +8,7 @@
 #include <expected>
 #include <optional>
 
+#include "address_types/praddr4.hpp"
 #include "system/ifreq/ifreq.hpp"
 
 namespace ifrequests {
@@ -58,7 +59,7 @@ namespace ifrequests {
     constexpr u8 praddr_offset = 2;
     std::copy_n(std::next(static_cast<const char*>(ifr.ifr_addr.sa_data),
                           praddr_offset),
-                HwAddr::size, praddr.data());
+                PrAddr4::size, praddr.data());
 
     return PrAddr4{praddr};
 }
@@ -134,7 +135,10 @@ LinuxSysNetIfaceReq::getPrAddr6FromIfaddrs(struct ifaddrs* ifa) const noexcept
 
 [[nodiscard]] auto LinuxSysNetIfaceReq::checkIfaddrIsPrAddr6(
     struct ifaddrs* ifa) const noexcept -> bool {
-    if (ifa->ifa_next == nullptr) {
+    if (ifa == nullptr) {
+        return false;
+    }
+    if (ifa->ifa_next == nullptr or ifa->ifa_addr == nullptr) {
         return false;
     }
     if (std::strcmp(ifa->ifa_name, _name.c_str()) != 0) {

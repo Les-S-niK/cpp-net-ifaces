@@ -3,6 +3,7 @@
 #define INCLUDE_IFACES_NET_IFACE_HPP_
 
 #include <expected>
+#include <format>
 #include <optional>
 #include <string>
 
@@ -14,7 +15,11 @@
 
 namespace ifaces {
 
-enum class NetIfaceErrors : u8 { CanNotInitializeIfreq, CanNotGetIfaceData };
+enum class NetIfaceErrors : u8 {
+    CanNotInitializeIfreq,
+    CanNotGetIfaceData,
+    CanNotGetPrimaryIface,
+};
 
 class NetIface {
    private:
@@ -85,5 +90,25 @@ template <ifrequests::SysNetIfaceReq IfaceReq>
 }
 
 }  // namespace ifaces
+
+template <>
+struct std::formatter<ifaces::NetIfaceErrors>
+    : std::formatter<std::string_view> {
+    auto format(ifaces::NetIfaceErrors error, format_context& ctx) const {
+        std::string_view name = "Unknown";
+        switch (error) {
+            case ifaces::NetIfaceErrors::CanNotGetPrimaryIface:
+                name = "CanNotGetPrimaryIface";
+                break;
+            case ifaces::NetIfaceErrors::CanNotGetIfaceData:
+                name = "CanNotGetIfaceData";
+                break;
+            case ifaces::NetIfaceErrors::CanNotInitializeIfreq:
+                name = "CanNotInitializeIfreq";
+                break;
+        }
+        return formatter<std::string_view>::format(name, ctx);
+    }
+};
 
 #endif  // INCLUDE_IFACES_NET_IFACE_HPP_

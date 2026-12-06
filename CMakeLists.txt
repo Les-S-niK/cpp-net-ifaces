@@ -42,7 +42,8 @@ else()
     AddressTypes ./src/address_types/hwaddr.cpp ./src/address_types/praddr4.cpp
                  ./src/address_types/praddr6.cpp)
   add_library(Ifreq ./src/system/ifreq/linux_ifreq.cpp)
-  add_library(NetIfaces ./src/ifaces/net_iface.cpp)
+  add_library(NetIfaces ./src/ifaces/net_iface.cpp ./src/ifaces/net_ifaces.cpp
+                        ./src/ifaces/net_route.cpp)
 
   target_include_directories(Sockets PUBLIC include/)
   target_include_directories(AddressTypes PUBLIC include/)

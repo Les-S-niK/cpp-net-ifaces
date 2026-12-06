@@ -16,9 +16,10 @@ class TestNetIface : public testing::Test {
 
    protected:
     std::string loopback_ifname = "lo";
+    u16 loopback_index = 1;
     std::expected<NetIface, ifaces::NetIfaceErrors> _iface =
         NetIface::create<ifrequests::LinuxSysNetIfaceReq>(
-            std::string{loopback_ifname});
+            loopback_index, std::string{loopback_ifname});
 
     void SetUp() override { ASSERT_TRUE(_iface.has_value()); }
     void TearDown() override {}
